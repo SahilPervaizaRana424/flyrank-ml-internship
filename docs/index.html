@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Search Pages Get Seen but Not Clicked?</title>
+<meta name="description" content="A study of 12,023 anonymized pages: can a model estimate expected search CTR better than a simple position rule?">
+<style>
+  :root {
+    --bg: #ffffff; --ink: #1d2433; --soft: #566074; --line: #dfe3ea; --panel: #f5f7fa;
+    --bar: #2a78d6; --quiet: #a9b4c4; --link: #1c5fb0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #12161e; --ink: #e8ebf1; --soft: #a7b0c0; --line: #2c3442; --panel: #1a202b;
+      --bar: #5b9df0; --quiet: #5d687a; --link: #8bbcf7;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 17px/1.65 Georgia, "Times New Roman", serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 20px 72px; }
+  h1, h2, h3, nav, figure, table, .meta { font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  h1 { font-size: clamp(1.9rem, 5.5vw, 2.6rem); line-height: 1.15; margin: 0 0 12px; text-wrap: balance; }
+  h2 { font-size: 1.4rem; line-height: 1.3; margin: 56px 0 12px; }
+  h3 { font-size: 1.05rem; margin: 28px 0 6px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--link); }
+  .subtitle { font-size: 1.15rem; color: var(--soft); margin-bottom: 16px; }
+  .meta { font-size: .9rem; color: var(--soft); }
+  .abstract { background: var(--panel); border-radius: 8px; padding: 22px 24px 8px; margin: 32px 0 24px; }
+  .abstract h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  nav { font-size: .9rem; }
+  nav a { display: inline-block; margin: 0 14px 6px 0; padding: 4px 0; }
+  li { margin-bottom: 8px; }
+  figure { margin: 32px 0; padding: 20px 0 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .fig-title { font-weight: 600; margin: 0 0 2px; }
+  .fig-unit { font-size: .85rem; color: var(--soft); margin: 0 0 14px; }
+  .row { display: grid; grid-template-columns: 150px 1fr 58px; gap: 10px; align-items: center;
+         font-size: .9rem; margin-bottom: 9px; }
+  .bar { display: block; height: 18px; width: var(--w); background: var(--quiet); border-radius: 0 4px 4px 0; }
+  .bar.main { background: var(--bar); }
+  .row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  figcaption { font-size: .92rem; color: var(--soft); margin: 14px 0 14px; line-height: 1.5; }
+  .scroll { overflow-x: auto; margin: 24px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; line-height: 1.45; }
+  th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 600; padding-bottom: 8px; }
+  .question { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; font-style: italic; }
+  .formula { text-align: center; font-style: italic; margin: 20px 0; }
+  .keywords { font-size: .92rem; color: var(--soft); }
+  .refs { font-size: .95rem; padding-left: 24px; }
+  code { font-size: .88em; overflow-wrap: anywhere; }
+  footer { border-top: 1px solid var(--line); margin-top: 56px; }
+  @media (max-width: 480px) { .row { grid-template-columns: 108px 1fr 52px; font-size: .84rem; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Which Search Pages Get Seen but Not Clicked?</h1>
+  <p class="subtitle">Estimating Expected Click-Through Rate to Prioritize Content Review</p>
+  <p class="meta"><a href="https://github.com/SahilPervaizaRana424">SahilPervaizaRana424</a><br>FlyRank ML Internship, Capstone Research Paper<br>January 2027</p>
+</header>
+
+<section class="abstract" id="abstract">
+  <h2>Abstract</h2>
+  <p>Content teams commonly manage more pages than they can review, and a low click-through rate (CTR) alone does not indicate which pages warrant attention. This study examines whether a machine-learning model can estimate a page's expected search CTR more accurately than a simple position-based rule. Using 12,023 anonymized pages from 28 clients over a single 90-day window, three models were compared with the rule under cross-validation grouped by client. Gradient boosting achieved a mean absolute error of 0.212 CTR percentage points, compared with 0.219 for the rule, a reduction of 2.9% that was observed in all five folds. The resulting ranking is intended as decision-support for human review and not as a forecast of future traffic.</p>
+  <p class="keywords"><strong>Keywords:</strong> click-through rate, search performance, content prioritization, grouped cross-validation, data leakage</p>
+</section>
+
+<nav aria-label="Sections">
+  <a href="#introduction">1. Introduction</a><a href="#data">2. Data</a><a href="#methodology">3. Methodology</a><a href="#results">4. Results</a><a href="#limitations">5. Limitations</a><a href="#recommendations">6. Recommendations</a><a href="#conclusion">7. Conclusion</a><a href="#reproducibility">8. Reproducibility</a><a href="#credit">9. Data credit</a><a href="#references">References</a>
+</nav>
+
+<section id="introduction">
+  <h2>1. Introduction</h2>
+  <h3>1.1 Problem statement</h3>
+  <p>FlyRank's content work includes deciding which existing pages should be reviewed. Editorial time is limited: an editor responsible for thousands of pages may be able to examine only a small fraction of them. Pages that appear frequently in search results but receive few clicks are natural candidates for review.</p>
+  <p>CTR alone, however, is an incomplete signal. It may reflect a page's position, the intent behind a search, the layout of the results page or an error in measurement. A more informative question is whether a page receives fewer clicks than comparable pages.</p>
+  <h3>1.2 Research question</h3>
+  <p class="question">Can a model estimate a page's expected search CTR more accurately than a position-based rule, for clients that were not used in training?</p>
+  <h3>1.3 Motivation</h3>
+  <p>FlyRank's March 2026 report observed that CTR, weighted by impressions, declined from 0.423% for the top three positions to 0.050% for positions beyond 50 [1]. This suggests that position is a reasonable basis for an initial rule. In the sample studied here, the relationship was weaker for the typical page. Median CTR generally declined with position, but pages in positions 1–3 did not have the highest median (Figure 1). This motivates testing whether additional page characteristics improve the estimate.</p>
+  <figure>
+    <p class="fig-title">Figure 1. Median CTR by average search position</p>
+    <p class="fig-unit">CTR, %</p>
+    <div class="row"><span>1–3 (n = 480)</span><span class="bar" style="--w:60.6%"></span><b>0.20</b></div>
+    <div class="row"><span>3–5 (n = 1,713)</span><span class="bar main" style="--w:100%"></span><b>0.33</b></div>
+    <div class="row"><span>5–10 (n = 5,371)</span><span class="bar" style="--w:63.6%"></span><b>0.21</b></div>
+    <div class="row"><span>10–15 (n = 2,697)</span><span class="bar" style="--w:54.5%"></span><b>0.18</b></div>
+    <div class="row"><span>15–20 (n = 1,762)</span><span class="bar" style="--w:48.5%"></span><b>0.16</b></div>
+    <figcaption>Each range includes its upper limit. The highest median occurred in positions 3–5. The estimate for positions 1–3 is based on the smallest group.</figcaption>
+  </figure>
+</section>
+
+<section id="data">
+  <h2>2. Data</h2>
+  <h3>2.1 Source</h3>
+  <p>The study uses the anonymized starter dataset of the FlyRank ML Internship, which contains 30,000 pages. Each row represents one page and summarizes its search performance over a trailing 90-day window ending on the export date. The full daily warehouse was not used to produce the results reported here.</p>
+  <h3>2.2 Sample selection</h3>
+  <p>Three exclusion criteria were applied (Table 1). The final sample contained 12,023 pages from 28 clients.</p>
+  <div class="scroll"><table>
+    <caption>Table 1. Exclusion criteria</caption>
+    <thead><tr><th>Excluded pages</th><th>Rationale</th></tr></thead>
+    <tbody>
+      <tr><td>No position data</td><td>A recorded position of 0 denotes a missing value, not the first position.</td></tr>
+      <tr><td>Fewer than 500 impressions</td><td>At low volumes, one or two clicks can change CTR substantially.</td></tr>
+      <tr><td>Average position beyond 20</td><td>These pages fall outside the first two results pages, where low CTR is expected.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>2.3 Data protection</h3>
+  <p>The dataset contains no client names, web addresses, page titles or search queries. Pseudonymous client identifiers were used only to group pages during validation. This paper reports aggregate results only.</p>
+</section>
+
+<section id="methodology">
+  <h2>3. Methodology</h2>
+  <h3>3.1 Target variable</h3>
+  <p>The target is the observed CTR of each page over the 90-day window, expressed as a percentage:</p>
+  <p class="formula">CTR = 100 × clicks ÷ impressions</p>
+  <p>The analysis assumes that pages with similar position, visibility and content characteristics should have broadly similar CTR.</p>
+  <h3>3.2 Baseline</h3>
+  <p>The baseline is a transparent rule. The expected CTR of a page is the median CTR of the training pages in the same position range. The ranges are those shown in Figure 1.</p>
+  <h3>3.3 Models</h3>
+  <p>Three models of increasing flexibility were evaluated: ridge regression, a decision tree with a maximum depth of three, and gradient boosting [2]. All were implemented in scikit-learn [3]. Model settings were fixed in advance and were not tuned.</p>
+  <h3>3.4 Features</h3>
+  <p>Twelve features were used (Table 2). Clicks, sessions, engagement measures, trend variables, identifiers and product scores were excluded, because they either contain information about the target, occur after a click or reflect decisions made by an existing system.</p>
+  <div class="scroll"><table>
+    <caption>Table 2. Model features</caption>
+    <thead><tr><th>Group</th><th>Features</th></tr></thead>
+    <tbody>
+      <tr><td>Search visibility</td><td>Average position, impressions, days with impressions</td></tr>
+      <tr><td>Keyword</td><td>Search volume, competition, competition level, cost per click, search intent</td></tr>
+      <tr><td>Content</td><td>Content type, word count, content age, days since last update</td></tr>
+    </tbody>
+  </table></div>
+  <h3>3.5 Validation design</h3>
+  <p>Performance was estimated using five-fold cross-validation grouped by client. All pages belonging to a client were assigned to the same fold, so every prediction was made for a client absent from the training data. The baseline was evaluated on the same folds. A random five-fold split was also evaluated, to measure how far a less strict design would overstate performance.</p>
+  <h3>3.6 Evaluation metric</h3>
+  <p>Mean absolute error (MAE) was used as the evaluation metric. It is the average absolute difference between estimated and observed CTR, in percentage points. Lower values indicate better performance.</p>
+  <h3>3.7 Leakage audit</h3>
+  <p>To confirm that the validation procedure could detect leakage, the number of clicks was deliberately added as a feature in a separate test. MAE fell by 86.5%, which shows that the procedure responds strongly to a feature that reveals the target. This version was used only for the audit.</p>
+</section>
+
+<section id="results">
+  <h2>4. Results</h2>
+  <h3>4.1 Comparison with the baseline</h3>
+  <p>Gradient boosting was the only model with a lower overall MAE than the baseline (Table 3 and Figure 2). Its MAE was 2.9% lower than that of the position rule, and it performed better in all five folds.</p>
+  <div class="scroll"><table>
+    <caption>Table 3. Performance on clients not seen in training</caption>
+    <thead><tr><th>Method</th><th class="n">MAE</th><th class="n">Change vs. baseline</th><th class="n">Folds better than baseline</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Gradient boosting</strong></td><td class="n"><strong>0.212</strong></td><td class="n"><strong>−2.9%</strong></td><td class="n"><strong>5 of 5</strong></td></tr>
+      <tr><td>Position rule (baseline)</td><td class="n">0.219</td><td class="n">–</td><td class="n">–</td></tr>
+      <tr><td>Decision tree</td><td class="n">0.222</td><td class="n">+1.6%</td><td class="n">2 of 5</td></tr>
+      <tr><td>Ridge regression</td><td class="n">0.228</td><td class="n">+4.4%</td><td class="n">2 of 5</td></tr>
+    </tbody>
+  </table></div>
+  <figure>
+    <p class="fig-title">Figure 2. Mean absolute error by method</p>
+    <p class="fig-unit">CTR percentage points; lower is better</p>
+    <div class="row"><span>Gradient boosting</span><span class="bar main" style="--w:93%"></span><b>0.212</b></div>
+    <div class="row"><span>Position rule</span><span class="bar" style="--w:96.1%"></span><b>0.219</b></div>
+    <div class="row"><span>Decision tree</span><span class="bar" style="--w:97.4%"></span><b>0.222</b></div>
+    <div class="row"><span>Ridge regression</span><span class="bar" style="--w:100%"></span><b>0.228</b></div>
+    <figcaption>The differences between methods are small relative to the overall error.</figcaption>
+  </figure>
+  <p>The improvement was not uniform across clients: gradient boosting had a lower MAE than the baseline for 18 of the 28. Given the modest gain, the position rule remains a reasonable alternative where transparency is the priority.</p>
+
+  <h3>4.2 Effect of the validation design</h3>
+  <p>The choice of split substantially affected the apparent benefit of the model (Figure 3). Under the random split, where pages from the same client could appear in both training and test data, gradient boosting reduced MAE by 9.8%. Under the grouped split, the reduction was 2.9%. This gap is consistent with the model learning client-specific patterns that do not transfer fully to new clients.</p>
+  <figure>
+    <p class="fig-title">Figure 3. Reduction in MAE relative to the baseline, by validation design</p>
+    <p class="fig-unit">Gradient boosting, %</p>
+    <div class="row"><span>Random split</span><span class="bar" style="--w:100%"></span><b>9.8%</b></div>
+    <div class="row"><span>Grouped by client</span><span class="bar main" style="--w:29.6%"></span><b>2.9%</b></div>
+    <figcaption>The random split made the improvement appear more than three times as large.</figcaption>
+  </figure>
+
+  <h3>4.3 Error analysis</h3>
+  <p>Errors were largest for the 520 pages with a CTR above 1%, where MAE was 1.167 for the model and 1.225 for the baseline. For pages with a CTR above 0% and up to 0.2%, the model performed slightly worse than the baseline (0.124 compared with 0.105). Neither method estimated unusually high CTR values well.</p>
+
+  <h3>4.4 Feature importance</h3>
+  <p>Permutation importance indicated that the model relied most on average position, followed by days with impressions, content age and impressions. These values describe how the model forms its estimates. They should not be interpreted as causes of CTR.</p>
+</section>
+
+<section id="limitations">
+  <h2>5. Limitations</h2>
+  <ol>
+    <li><strong>No test of future performance.</strong> The features and the target were measured over the same 90-day window. The results describe current CTR and do not establish predictive performance over time.</li>
+    <li><strong>Dependence on same-window features.</strong> When position, impressions and days with impressions were removed, MAE was 0.219, no better than the baseline.</li>
+    <li><strong>Client concentration.</strong> The largest client accounts for approximately 37% of the sample and strongly influences the overall estimates.</li>
+    <li><strong>Limited generalizability.</strong> The 28 clients belong to a single portfolio. Results may differ in other settings.</li>
+    <li><strong>Unobserved factors.</strong> The dataset does not include page titles, advertisements, the layout of results pages or individual search queries.</li>
+    <li><strong>No causal evidence.</strong> No page was modified as part of an experiment. The findings do not show that changing a title or description would increase clicks.</li>
+    <li><strong>Insufficient evidence on content refresh.</strong> Only 10 pages in the sample had not been updated for more than 180 days, so no conclusion is drawn about the effect of updating content.</li>
+  </ol>
+</section>
+
+<section id="recommendations">
+  <h2>6. Ranked Recommendations</h2>
+  <h3>6.1 Construction of the review list</h3>
+  <p>The expected CTR from gradient boosting was used to estimate a click gap for each page:</p>
+  <p class="formula">Click gap = (impressions × expected CTR ÷ 100) − observed clicks</p>
+  <p>Of the 12,023 pages, 6,546 had a positive gap and were included in the review list. The gap is a ranking measure and should not be read as the number of clicks that could be gained.</p>
+  <h3>6.2 Recommended actions</h3>
+  <div class="scroll"><table>
+    <caption>Table 4. Recommended review actions, in order of priority</caption>
+    <thead><tr><th>Priority</th><th>Page group</th><th class="n">Pages</th><th>Recommended review</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>No clicks, with at least 5 expected</td><td class="n">125</td><td>Verify tracking, then inspect the live results page.</td></tr>
+      <tr><td>2</td><td>Positions 1–10 with low CTR</td><td class="n">4,138</td><td>Assess whether the title and description match the search.</td></tr>
+      <tr><td>3</td><td>Positions 10–20 with low CTR</td><td class="n">2,279</td><td>Assess search intent, relevance and internal links.</td></tr>
+      <tr><td>4</td><td>Not updated for 180 days or more, with low CTR</td><td class="n">4</td><td>Check whether the content or title is out of date.</td></tr>
+    </tbody>
+  </table></div>
+  <p>Within each group, pages with stronger evidence should be reviewed first. Evidence was rated by comparing the click gap with the variation expected by chance. It was rated as stronger for 1,030 pages, moderate for 1,055 and weak for 4,461. Pages with weak evidence can reasonably be deferred.</p>
+  <h3>6.3 Review effort</h3>
+  <p>The estimated gap is concentrated near the top of the list (Figure 4). The first 50 pages account for 20.1% of the total. Assuming 20 minutes per page, reviewing them would take approximately 17 hours.</p>
+  <figure>
+    <p class="fig-title">Figure 4. Share of the total estimated click gap covered by the highest-ranked pages</p>
+    <p class="fig-unit">Cumulative share, %</p>
+    <div class="row"><span>First 10 pages</span><span class="bar" style="--w:20.7%"></span><b>8.0</b></div>
+    <div class="row"><span>First 25</span><span class="bar" style="--w:36%"></span><b>13.9</b></div>
+    <div class="row"><span>First 50</span><span class="bar main" style="--w:52.1%"></span><b>20.1</b></div>
+    <div class="row"><span>First 100</span><span class="bar" style="--w:72.8%"></span><b>28.1</b></div>
+    <div class="row"><span>First 200</span><span class="bar" style="--w:100%"></span><b>38.6</b></div>
+    <figcaption>Pages are ranked by estimated click gap across the whole list. A single client accounts for 62% of the first 50, so the client mix should be checked before work is assigned.</figcaption>
+  </figure>
+  <h3>6.4 Conditions of use</h3>
+  <ul>
+    <li><strong>Human approval.</strong> A reviewer should approve, reject or defer every suggested action.</li>
+    <li><strong>No automated changes.</strong> The score should not trigger publishing, deletion, merging or redirection of pages.</li>
+    <li><strong>Appropriate use.</strong> The score should not be used to evaluate writers or to promise results to clients.</li>
+    <li><strong>Monitoring.</strong> The list should be rebuilt when the data is more than 90 days old. The model should be re-evaluated if its error on new data rises by more than 20%. This threshold is a proposed starting point and has not been tested.</li>
+  </ul>
+</section>
+
+<section id="conclusion">
+  <h2>7. Conclusion</h2>
+  <p>Gradient boosting estimated expected CTR slightly more accurately than a position-based rule for clients not seen in training, reducing MAE by 2.9%. The improvement was consistent across folds but small, and it did not hold for every client. A random split would have suggested a reduction of 9.8%, which illustrates the importance of a validation design that reflects the intended use.</p>
+  <p>The approach may help editors choose which pages to review first, provided that a person makes the final decision. A natural next step is to use data from an earlier period to estimate CTR in a later one, which would test whether the ranking remains useful over time.</p>
+</section>
+
+<section id="reproducibility">
+  <h2>8. Reproducibility</h2>
+  <p>All code is available in the <a href="https://github.com/SahilPervaizaRana424/flyrank-ml-internship">project repository</a>. The <a href="https://github.com/SahilPervaizaRana424/flyrank-ml-internship/blob/main/work/notebooks/capstone.ipynb">capstone notebook</a> can be opened in Google Colab and run from start to finish. It retrieves the data, repeats the analysis and compares the main figures in this paper with the new results.</p>
+  <p>Supporting notebooks: <a href="https://github.com/SahilPervaizaRana424/flyrank-ml-internship/blob/main/work/notebooks/w04_baseline_score.ipynb">baseline</a>, <a href="https://github.com/SahilPervaizaRana424/flyrank-ml-internship/blob/main/work/notebooks/w05_model.ipynb">model comparison</a>, <a href="https://github.com/SahilPervaizaRana424/flyrank-ml-internship/blob/main/work/notebooks/w06_validation_audit.ipynb">validation audit</a> and <a href="https://github.com/SahilPervaizaRana424/flyrank-ml-internship/blob/main/work/notebooks/w07_action_playbook.ipynb">action playbook</a>.</p>
+  <p>The results were produced with pandas 2.2.3 and scikit-learn 1.6.1, using a random seed of 42. Minor differences may occur with other versions.</p>
+</section>
+
+<section id="credit">
+  <h2>9. Acknowledgments and Data Credit</h2>
+  <p>Built on the FlyRank ML Internship dataset: <a href="https://flyrank.ai">https://flyrank.ai</a>. The author thanks FlyRank for providing anonymized search data for education and research.</p>
+</section>
+
+<section id="references">
+  <h2>References</h2>
+  <ol class="refs">
+    <li>FlyRank. (2026). <em>The State of AI-Driven SEO in Numbers</em>. Data report, March 2026. <a href="https://github.com/SahilPervaizaRana424/flyrank-ml-internship/blob/main/docs/flyrank-seo-research-march-2026.pdf">PDF</a></li>
+    <li>Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. <em>The Annals of Statistics</em>, 29(5), 1189–1232.</li>
+    <li>Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. <em>Journal of Machine Learning Research</em>, 12, 2825–2830.</li>
+  </ol>
+</section>
+
+</main>
+</body>
+</html>
