@@ -1,0 +1,121 @@
+{
+  "note": "Values copied from the saved outputs of work/notebooks/w07_action_playbook.ipynb, rounded as displayed there.",
+  "seed": 42,
+  "pages_checked": 12023,
+  "clients": 28,
+  "pages_in_queue": 6546,
+  "minutes_per_page_assumed": 20,
+  "reference": {
+    "method": "Gradient boosting",
+    "grouped_MAE": 0.2123,
+    "retrain_if_MAE_above": 0.2547,
+    "overall_ctr_90d_%": 0.3579,
+    "pages_without_position_%": 4.02
+  },
+  "method_comparison": {
+    "Week-4 baseline (position median)": {
+      "grouped_MAE": 0.219,
+      "folds_better_than_baseline": 0
+    },
+    "Ridge regression": {
+      "grouped_MAE": 0.228,
+      "folds_better_than_baseline": 2
+    },
+    "Decision tree (depth 3)": {
+      "grouped_MAE": 0.222,
+      "folds_better_than_baseline": 2
+    },
+    "Gradient boosting": {
+      "grouped_MAE": 0.212,
+      "folds_better_than_baseline": 5
+    }
+  },
+  "pages_by_reason": {
+    "LOW_CTR_AND_STALE": 4,
+    "LOW_CTR_ON_PAGE_ONE": 4138,
+    "LOW_CTR_ON_PAGE_TWO": 2279,
+    "ZERO_CLICKS_CHECK_DATA": 125
+  },
+  "pages_by_evidence": {
+    "weak": 4461,
+    "some": 1055,
+    "stronger": 1030
+  },
+  "cost_value": [
+    {
+      "pages_reviewed": 10,
+      "hours": 3.3,
+      "estimated_click_gap": 7111.7,
+      "share_of_total_gap_%": 8.0,
+      "gap_per_hour": 2133.5,
+      "clients_in_list": 5,
+      "largest_client_share_%": 40.0
+    },
+    {
+      "pages_reviewed": 25,
+      "hours": 8.3,
+      "estimated_click_gap": 12454.0,
+      "share_of_total_gap_%": 13.9,
+      "gap_per_hour": 1494.5,
+      "clients_in_list": 6,
+      "largest_client_share_%": 48.0
+    },
+    {
+      "pages_reviewed": 50,
+      "hours": 16.7,
+      "estimated_click_gap": 17951.6,
+      "share_of_total_gap_%": 20.1,
+      "gap_per_hour": 1077.1,
+      "clients_in_list": 6,
+      "largest_client_share_%": 62.0
+    },
+    {
+      "pages_reviewed": 100,
+      "hours": 33.3,
+      "estimated_click_gap": 25102.6,
+      "share_of_total_gap_%": 28.1,
+      "gap_per_hour": 753.1,
+      "clients_in_list": 9,
+      "largest_client_share_%": 60.0
+    },
+    {
+      "pages_reviewed": 200,
+      "hours": 66.7,
+      "estimated_click_gap": 34469.4,
+      "share_of_total_gap_%": 38.6,
+      "gap_per_hour": 517.0,
+      "clients_in_list": 13,
+      "largest_client_share_%": 61.0
+    }
+  ],
+  "update_age": {
+    "0-30 days": {
+      "pages": 7613,
+      "clients": 27,
+      "median_ctr": 0.22,
+      "median_content_age": 165.0,
+      "pct_impressions_fell": 58.68
+    },
+    "31-90 days": {
+      "pages": 60,
+      "clients": 5,
+      "median_ctr": 0.16,
+      "median_content_age": 263.0,
+      "pct_impressions_fell": 45.0
+    },
+    "91-180 days": {
+      "pages": 4340,
+      "clients": 17,
+      "median_ctr": 0.2,
+      "median_content_age": 257.0,
+      "pct_impressions_fell": 62.03
+    },
+    "181+ days": {
+      "pages": 10,
+      "clients": 4,
+      "median_ctr": 0.24,
+      "median_content_age": 231.0,
+      "pct_impressions_fell": 100.0
+    }
+  }
+}
